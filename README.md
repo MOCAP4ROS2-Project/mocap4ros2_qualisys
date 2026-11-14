@@ -1,47 +1,16 @@
-# mocap4ros_qualisys
+# MOCAP4ROS2 Qualisys driver
 
-[![GitHub Action Status](https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys/actions/workflows/main.yaml/badge.svg)](https://github.com/MOCAP4ROS2-Project/qualisys_driver)
+[![CI](https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys/actions/workflows/ci.yaml/badge.svg?branch=rolling)](https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys/actions/workflows/ci.yaml)
 
-[![codecov](https://codecov.io/gh/MOCAP4ROS2-Project/mocap_optitrack_driver/main/graph/badge.svg)](https://codecov.io/gh/MOCAP4ROS2-Project/mocap_optitrack_driver)
+`mocap4r2_qualisys_driver` streams Qualisys Track Manager (QTM) into
+[MOCAP4ROS2](https://mocap4ros2-project.github.io), with the Qualisys C++ SDK (RT
+protocol 1.28, MIT license) included in `ThirdParty/`.
 
-Requisites: qualisys_cpp_sdk
+Documentation: https://mocap4ros2-project.github.io/latest/systems/qualisys.html
 
->[!IMPORTANT]
->Currently, only `rt_protocol_1.23` is supported.
+## Acknowledgements
 
-Create workspace:
-```
-mkdir -p mocap_ws/src && cd mocap_ws/src
-```
-Download qualisys repo recursively to get https://github.com/qualisys/qualisys_cpp_sdk, or set QualisysSDK_PATH.
-
->[!NOTE]
->CMake downloads and installs qualisys sdk automatically using fetch content.
-
-```
-git clone --recursive https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys.git
-```
-Install dependencies:
-```
-vcs import < mocap4ros2_qualisys/dependency_repos.repos
-```
-Compiling workspace:
-```
-cd .. && colcon build --symlink-install
-```
-Source workspace:
-```
-source install/setup.bash
-```
-Setup your qualisys configuration:
-```
-mocap_ws/src/mocap4ros2_qualisys/qualisys_driver/config/qualisys_driver_params.yaml
-```
-Launch qualisys system:
-```
-ros2 launch qualisys_driver qualisys.launch.py
-```
-Visualize in rViz:
-```
-ros2 launch mocap_marker_viz mocap_marker_viz.launch.py mocap_system:=qualisys
-```
+MOCAP4ROS2 started as a Focused Technical Project of [ROSIN](https://www.rosin-project.eu/),
+which received funding from the European Union’s Horizon 2020 research and innovation
+programme under grant agreement no. 732287. Developed at the
+[Intelligent Robotics Lab](https://intelligentroboticslab.gsyc.urjc.es/), Rey Juan Carlos University.

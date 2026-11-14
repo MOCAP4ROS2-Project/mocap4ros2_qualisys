@@ -1,4 +1,4 @@
-// Copyright 2020 National Institute of Advanced Industrial Science and Technology, Japan
+// Copyright 2026 Intelligent Robotics Lab
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -11,20 +11,11 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-//
-// Author: Floris Erich <floris.erich@aist.go.jp>
 
-#include <iostream>
-#include <memory>
-#include "qualisys_driver/qualisys_driver.hpp"
-#include "rclcpp/rclcpp.hpp"
+#include "mocap4r2_control/system_main.hpp"
+#include "mocap4r2_qualisys_driver/qualisys_driver.hpp"
 
 int main(int argc, char ** argv)
 {
-  rclcpp::init(argc, argv);
-  auto node = std::make_shared<QualisysDriver>();
-  rclcpp::spin(node->get_node_base_interface());
-  rclcpp::shutdown();
-
-  return 0;
+  return mocap4r2_control::system_main<mocap4r2_qualisys_driver::QualisysDriver>(argc, argv);
 }
