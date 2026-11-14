@@ -48,6 +48,8 @@ protected:
   CallbackReturn on_system_cleanup() override;
   void on_system_shutdown() override;
   double nominal_frame_rate() const override {return frame_rate_;}
+  std::string server() const override {return server_label_;}
+  bool connected() const override {return source_ && source_->connected();}
 
 private:
   void acquisition_loop();
@@ -62,6 +64,7 @@ private:
   std::atomic<double> frame_rate_{0.0};
   double latency_{0.0};
   std::string up_axis_{"auto"};
+  std::string server_label_;
 };
 
 }  // namespace mocap4r2_qualisys_driver

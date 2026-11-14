@@ -94,6 +94,7 @@ QualisysDriver::on_system_configure()
   const UpAxis up = up_axis_ == "auto" ? source_->up_axis() : forced;
   converter_ = QualisysConverter(up);
   frame_rate_ = source_->frequency();
+  server_label_ = "QTM at " + config.server_address;
   RCLCPP_INFO(
     get_logger(), "connected to QTM at %s (%s, %.0f Hz)", config.server_address.c_str(),
     source_->version().c_str(), source_->frequency());
