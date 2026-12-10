@@ -30,6 +30,11 @@ namespace
 
 constexpr double kMm = 0.001;
 
+// The SDK version this driver was written and tested against (ThirdParty/sync_qualisys_sdk.sh).
+static_assert(
+  MAJOR_VERSION > 1 || (MAJOR_VERSION == 1 && MINOR_VERSION >= 28),
+  "the vendored Qualisys C++ SDK must implement RT protocol 1.28 or newer");
+
 class SdkQualisysSource final : public QualisysSource
 {
 public:
@@ -43,6 +48,18 @@ public:
     {
       throw std::runtime_error(
               "cannot connect to QTM at " + config.server_address + ": " + rtp_.GetErrorString());
+    }
+    // Connect negotiates down to what QTM supports: report what was agreed, not the SDK's.
+    unsigned int major = 0, minor = 0;
+    rtp_.GetVersion(major, minor);
+    std::string qtm;
+    if (!rtp_.GetQTMVersion(qtm)) {
+      qtm = "QTM version unknown";
+    }
+    version_ = qtm + ", RT protocol " + std::to_string(major) + "." + std::to_string(minor);
+    if (major * 100 + minor < MAJOR_VERSION * 100u + MINOR_VERSION) {
+      version_ += " (older than the SDK's " + std::to_string(MAJOR_VERSION) + "." +
+        std::to_string(MINOR_VERSION) + ": update QTM if data is missing)";
     }
     bool available = false;
     if (rtp_.ReadGeneralSettings()) {
@@ -102,11 +119,7 @@ public:
 
   double frequency() const override {return frequency_;}
   UpAxis up_axis() const override {return up_;}
-  std::string version() const override
-  {
-    return "RT protocol " + std::to_string(MAJOR_VERSION) +
-           "." + std::to_string(MINOR_VERSION);
-  }
+  std::string version() const override {return version_;}
 
 private:
   static const char * safe(const char * s) {return s ? s : "";}
@@ -184,6 +197,7 @@ private:
 
   CRTProtocol rtp_;
   double frequency_{0.0};
+  std::string version_;
   UpAxis up_{UpAxis::Z_POS};
   std::vector<CRTProtocol::SSettingsSkeleton> skeleton_settings_;
 };
