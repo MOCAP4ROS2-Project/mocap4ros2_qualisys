@@ -118,6 +118,28 @@ TEST(QualisysConversion, bodies_markers_and_validity)
   EXPECT_DOUBLE_EQ(out.markers[3].position.x, 7.0);
 }
 
+TEST(QualisysConversion, marker_goes_to_its_own_body_not_a_prefix)
+{
+  QualisysFrame f;
+  for (const char * label : {"robot2_a", "robot - b", "robotic_c", "robot2"}) {
+    QualisysFrame::Marker m;
+    m.label = label;
+    f.markers.push_back(m);
+  }
+  QualisysFrame::Body robot, robot2;
+  robot.name = "robot";
+  robot2.name = "robot2";
+  f.bodies = {robot, robot2};
+
+  QualisysConverter c;
+  const auto out = c.convert(f);
+  ASSERT_EQ(out.rigid_bodies[0].markers.size(), 1u);
+  EXPECT_EQ(out.rigid_bodies[0].markers[0].name, "robot - b");
+  ASSERT_EQ(out.rigid_bodies[1].markers.size(), 2u);
+  EXPECT_EQ(out.rigid_bodies[1].markers[0].name, "robot2_a");
+  EXPECT_EQ(out.rigid_bodies[1].markers[1].name, "robot2");
+}
+
 TEST(QualisysConversion, y_up_calibration)
 {
   // QTM calibrated Y-up: a body 1 m up (Y) yawed about Y becomes 1 m up (Z) yawed about Z.
