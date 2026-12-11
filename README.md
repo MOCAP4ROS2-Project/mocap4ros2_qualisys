@@ -4,7 +4,9 @@
 
 `mocap4r2_qualisys_driver` streams Qualisys Track Manager (QTM) into
 [MOCAP4ROS2](https://mocap4ros2-project.github.io), with the Qualisys C++ SDK (RT
-protocol 1.28, MIT license) included in `ThirdParty/`.
+protocol 1.28, MIT license) fetched at build time at the tag pinned in
+[CMakeLists.txt](mocap4r2_qualisys_driver/CMakeLists.txt). To build a patched SDK, put it in
+`mocap4r2_qualisys_driver/ThirdParty/qualisys_cpp_sdk/`: a copy there is used instead.
 
 Documentation: https://mocap4ros2-project.github.io/latest/systems/qualisys.html
 

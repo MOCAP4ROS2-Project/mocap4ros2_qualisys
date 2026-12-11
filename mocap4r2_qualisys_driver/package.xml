@@ -6,8 +6,8 @@
   <description>MOCAP4ROS2 driver for Qualisys systems (Qualisys Track Manager), built on the Qualisys C++ SDK (RT protocol 1.28)</description>
   <maintainer email="fmrico@gmail.com">Francisco Martín Rico</maintainer>
   <license>Apache-2.0</license>
-  <license file="ThirdParty/qualisys_cpp_sdk/LICENSE.md">MIT</license>
-  <license file="ThirdParty/qualisys_cpp_sdk/External/tinyxml2/LICENSE.txt">Zlib</license>
+  <license>MIT</license>  <!-- Qualisys C++ SDK, fetched at build time -->
+  <license>Zlib</license>  <!-- TinyXML-2, in the Qualisys SDK -->
   <url type="website">https://mocap4ros2-project.github.io</url>
   <url type="repository">https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys</url>
   <url type="bugtracker">https://github.com/MOCAP4ROS2-Project/mocap4ros2_qualisys/issues</url>

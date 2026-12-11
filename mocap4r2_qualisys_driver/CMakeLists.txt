@@ -12,8 +12,23 @@ find_package(mocap4r2_interfaces REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 
-# Qualisys C++ SDK (MIT, unmodified sources), static and internal.
+# Qualisys C++ SDK (MIT), static and internal. Fetched at the pinned tag, unless a copy is in
+# ThirdParty/qualisys_cpp_sdk: only a patched SDK belongs there (say why in its README).
+# -DFETCHCONTENT_SOURCE_DIR_QUALISYS_CPP_SDK=<dir> builds against a local checkout.
 set(QSDK ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/qualisys_cpp_sdk)
+if(EXISTS ${QSDK}/RTProtocol.cpp)
+  message(STATUS "Qualisys SDK: patched copy in ${QSDK}")
+else()
+  include(FetchContent)
+  fetchcontent_declare(qualisys_cpp_sdk
+    URL https://github.com/qualisys/qualisys_cpp_sdk/archive/refs/tags/rt_protocol_1.28_fixup_release.tar.gz
+    URL_HASH SHA256=2ec9b1f4189fbebfcc8f529b5df50f9d9cc5b4c366beb377310bf4bd57573cb4
+    # Sources only: upstream's CMakeLists installs and exports its own targets.
+    SOURCE_SUBDIR no_cmake
+  )
+  fetchcontent_makeavailable(qualisys_cpp_sdk)
+  set(QSDK ${qualisys_cpp_sdk_SOURCE_DIR})
+endif()
 add_library(qualisys_rt STATIC
   ${QSDK}/Deserializer.cpp
   ${QSDK}/Network.cpp
@@ -51,9 +66,9 @@ target_link_libraries(qualisys_driver ${PROJECT_NAME})
 
 install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
-install(FILES ThirdParty/qualisys_cpp_sdk/LICENSE.md
+install(FILES ${QSDK}/LICENSE.md
   DESTINATION share/${PROJECT_NAME} RENAME LICENSE.qualisys_cpp_sdk)
-install(FILES ThirdParty/qualisys_cpp_sdk/External/tinyxml2/LICENSE.txt
+install(FILES ${QSDK}/External/tinyxml2/LICENSE.txt
   DESTINATION share/${PROJECT_NAME} RENAME LICENSE.tinyxml2)
 install(TARGETS ${PROJECT_NAME}
   EXPORT export_${PROJECT_NAME}
