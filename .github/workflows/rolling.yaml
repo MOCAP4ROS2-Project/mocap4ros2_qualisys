@@ -19,8 +19,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: src/${{ github.event.repository.name }}
-      - name: Vendored Qualisys SDK matches its upstream tag
-        run: src/${{ github.event.repository.name }}/mocap4r2_qualisys_driver/ThirdParty/sync_qualisys_sdk.sh --check
       - name: Dependencies
         run: |
           apt-get update

@@ -30,10 +30,10 @@ namespace
 
 constexpr double kMm = 0.001;
 
-// The SDK version this driver was written and tested against (ThirdParty/sync_qualisys_sdk.sh).
+// The SDK version this driver was written and tested against (pinned in CMakeLists.txt).
 static_assert(
   MAJOR_VERSION > 1 || (MAJOR_VERSION == 1 && MINOR_VERSION >= 28),
-  "the vendored Qualisys C++ SDK must implement RT protocol 1.28 or newer");
+  "the Qualisys C++ SDK must implement RT protocol 1.28 or newer");
 
 class SdkQualisysSource final : public QualisysSource
 {
