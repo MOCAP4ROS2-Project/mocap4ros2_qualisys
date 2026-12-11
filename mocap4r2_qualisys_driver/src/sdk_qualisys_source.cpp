@@ -30,7 +30,7 @@ namespace
 
 constexpr double kMm = 0.001;
 
-class SdkQualisysSource : public QualisysSource
+class SdkQualisysSource final : public QualisysSource
 {
 public:
   ~SdkQualisysSource() override {disconnect();}
@@ -76,8 +76,14 @@ public:
   bool next_frame(QualisysFrame & f, std::chrono::milliseconds timeout) override
   {
     CRTPacket::EPacketType type;
-    const int r = rtp_.ReceiveRTPacket(type, true, static_cast<int>(timeout.count() * 1000));
-    if (r <= 0 || type != CRTPacket::PacketData) {
+    const auto r = rtp_.Receive(type, true, static_cast<int>(timeout.count() * 1000));
+    if (r == CNetwork::ResponseType::disconnect || r == CNetwork::ResponseType::error) {
+      // The SDK leaves the socket open: it would stay readable at EOF (busy loop) and
+      // connected() would keep reporting true. Close it so the loss is visible.
+      rtp_.Disconnect();
+      return false;
+    }
+    if (r != CNetwork::ResponseType::success || type != CRTPacket::PacketData) {
       return false;
     }
     read(*rtp_.GetRTPacket(), f);
