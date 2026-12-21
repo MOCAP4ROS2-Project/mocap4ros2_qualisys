@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <atomic>
+#include <cerrno>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -71,15 +73,23 @@ public:
     {
       throw std::runtime_error(std::string("QTM refused to stream: ") + rtp_.GetErrorString());
     }
+    connected_ = true;
   }
 
   bool next_frame(QualisysFrame & f, std::chrono::milliseconds timeout) override
   {
     CRTPacket::EPacketType type;
+    errno = 0;
     const auto r = rtp_.Receive(type, true, static_cast<int>(timeout.count() * 1000));
+    if (r == CNetwork::ResponseType::error && errno == EINTR) {
+      // A signal interrupted select(): the SDK reports it as an error, but the link is fine.
+      return false;
+    }
     if (r == CNetwork::ResponseType::disconnect || r == CNetwork::ResponseType::error) {
       // The SDK leaves the socket open: it would stay readable at EOF (busy loop) and
       // connected() would keep reporting true. Close it so the loss is visible.
+      // connected_ is what other threads read: the socket itself is only touched here.
+      connected_ = false;
       rtp_.Disconnect();
       return false;
     }
@@ -90,10 +100,11 @@ public:
     return true;
   }
 
-  bool connected() const override {return rtp_.Connected();}
+  bool connected() const override {return connected_;}
 
   void disconnect() override
   {
+    connected_ = false;
     if (rtp_.Connected()) {
       rtp_.StreamFramesStop();
       rtp_.Disconnect();
@@ -183,6 +194,7 @@ private:
   }
 
   CRTProtocol rtp_;
+  std::atomic<bool> connected_{false};
   double frequency_{0.0};
   UpAxis up_{UpAxis::Z_POS};
   std::vector<CRTProtocol::SSettingsSkeleton> skeleton_settings_;
