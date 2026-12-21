@@ -192,11 +192,19 @@ QualisysConverter::convert(const QualisysFrame & frame)
     mk.residual = static_cast<float>(m.residual);
     out.markers.push_back(mk);
     // QTM rigid body markers are usually named "<body>_<marker>" or "<body> - <marker>".
+    // The longest matching name wins, so body "robot" does not take "robot2_a".
+    const std::string * owner = nullptr;
     for (const auto & b : frame.bodies) {
-      if (!b.name.empty() && m.label.rfind(b.name, 0) == 0) {
-        by_body[b.name].push_back(mk);
-        break;
+      const auto n = b.name.size();
+      if (n > 0 && m.label.compare(0, n, b.name) == 0 &&
+        (m.label.size() == n || std::string("_ -.").find(m.label[n]) != std::string::npos) &&
+        (!owner || n > owner->size()))
+      {
+        owner = &b.name;
       }
+    }
+    if (owner) {
+      by_body[*owner].push_back(mk);
     }
   }
   for (const auto & u : frame.unlabeled_markers) {
