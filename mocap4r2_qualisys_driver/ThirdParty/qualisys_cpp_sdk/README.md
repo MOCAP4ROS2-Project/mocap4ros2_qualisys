@@ -6,4 +6,5 @@ Only the library sources are kept (no examples, tests or project files); the
 code is unmodified. `External/tinyxml2` is TinyXML-2 (zlib license, see its
 LICENSE.txt).
 
-To update: copy the same files from a newer tag of the repository.
+To update: `../sync_qualisys_sdk.sh <tag>`. To verify these files are exactly the tag
+above (CI does it): `../sync_qualisys_sdk.sh --check`.
