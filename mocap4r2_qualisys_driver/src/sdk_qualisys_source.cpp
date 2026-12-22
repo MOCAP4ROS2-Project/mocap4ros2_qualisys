@@ -81,8 +81,12 @@ public:
     CRTPacket::EPacketType type;
     errno = 0;
     const auto r = rtp_.Receive(type, true, static_cast<int>(timeout.count() * 1000));
-    if (r == CNetwork::ResponseType::error && errno == EINTR) {
-      // A signal interrupted select(): the SDK reports it as an error, but the link is fine.
+    if (r == CNetwork::ResponseType::error && errno == EINTR &&
+      type == CRTPacket::PacketNone)
+    {
+      // A signal interrupted select() before any byte of the packet was read: the link is fine.
+      // Receive() sets type only once a header is read; a signal during the body read leaves
+      // the stream mid-packet, so it is handled as a lost connection below.
       return false;
     }
     if (r == CNetwork::ResponseType::disconnect || r == CNetwork::ResponseType::error) {
