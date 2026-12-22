@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <atomic>
+#include <cerrno>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -30,7 +32,7 @@ namespace
 
 constexpr double kMm = 0.001;
 
-class SdkQualisysSource : public QualisysSource
+class SdkQualisysSource final : public QualisysSource
 {
 public:
   ~SdkQualisysSource() override {disconnect();}
@@ -71,23 +73,42 @@ public:
     {
       throw std::runtime_error(std::string("QTM refused to stream: ") + rtp_.GetErrorString());
     }
+    connected_ = true;
   }
 
   bool next_frame(QualisysFrame & f, std::chrono::milliseconds timeout) override
   {
     CRTPacket::EPacketType type;
-    const int r = rtp_.ReceiveRTPacket(type, true, static_cast<int>(timeout.count() * 1000));
-    if (r <= 0 || type != CRTPacket::PacketData) {
+    errno = 0;
+    const auto r = rtp_.Receive(type, true, static_cast<int>(timeout.count() * 1000));
+    if (r == CNetwork::ResponseType::error && errno == EINTR &&
+      type == CRTPacket::PacketNone)
+    {
+      // A signal interrupted select() before any byte of the packet was read: the link is fine.
+      // Receive() sets type only once a header is read; a signal during the body read leaves
+      // the stream mid-packet, so it is handled as a lost connection below.
+      return false;
+    }
+    if (r == CNetwork::ResponseType::disconnect || r == CNetwork::ResponseType::error) {
+      // The SDK leaves the socket open: it would stay readable at EOF (busy loop) and
+      // connected() would keep reporting true. Close it so the loss is visible.
+      // connected_ is what other threads read: the socket itself is only touched here.
+      connected_ = false;
+      rtp_.Disconnect();
+      return false;
+    }
+    if (r != CNetwork::ResponseType::success || type != CRTPacket::PacketData) {
       return false;
     }
     read(*rtp_.GetRTPacket(), f);
     return true;
   }
 
-  bool connected() const override {return rtp_.Connected();}
+  bool connected() const override {return connected_;}
 
   void disconnect() override
   {
+    connected_ = false;
     if (rtp_.Connected()) {
       rtp_.StreamFramesStop();
       rtp_.Disconnect();
@@ -177,6 +198,7 @@ private:
   }
 
   CRTProtocol rtp_;
+  std::atomic<bool> connected_{false};
   double frequency_{0.0};
   UpAxis up_{UpAxis::Z_POS};
   std::vector<CRTProtocol::SSettingsSkeleton> skeleton_settings_;
